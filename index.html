@@ -101,7 +101,7 @@ tfoot td{font-weight:600;border-bottom:0}
 <section data-v="processos" class="band"><div class="wrap">
  <div class="hd"><h2>Processos e horas estimadas</h2><div class="row"><button id="bNew">Novo processo</button><button id="bNewH" hidden>Novo processo por horas</button></div></div>
  <div class="scroll"><table class="stack" id="tProc">
-  <thead><tr><th>ID</th><th>Processo</th><th>Sistemas que acessa</th><th class="n">Total estimado (h)</th><th class="n">Ações</th><th class="n">Pontos</th><th class="n">Pontos/ação</th><th class="n">Máx.</th></tr></thead>
+  <thead><tr><th>ID</th><th>Processo</th><th>Sistemas que acessa</th><th class="n">Total estimado (h)</th><th class="n">Ações</th><th class="n">Pontos</th></tr></thead>
   <tbody></tbody><tfoot></tfoot>
  </table></div>
  <p class="mut" style="font-size:14px">Clique em um processo para abrir as ações. Ações “Fora da conta” ficam listadas mas não somam.</p>
@@ -297,8 +297,8 @@ function renderTop(){if(document.activeElement!==$('pCli'))$('pCli').value=S.pro
 /* ---------- processos ---------- */
 function renderProc(){let T={h:0,n:0,t:0};if(!S.procs.length){$('tProc').tBodies[0].innerHTML='<tr><td colspan="8" class="mut" style="padding:28px 10px">Nenhum processo ainda. Use “Novo processo” para começar.</td></tr>';$('tProc').tFoot.innerHTML='';return}
  $('tProc').tBodies[0].innerHTML=S.procs.map((p,i)=>{const c=calc(p);T.h+=c.tot;T.n+=c.n;T.t+=c.t;
-  return `<tr class="go" data-i="${i}" tabindex="0"><td class="mut">${i+1}</td><td><b>${esc(p.nome)}</b>${c.horas?` <span class="tag">horas · ${esc(p.cx)}</span>`:''}${c.rev?` <span class="rv">${c.rev} a rever</span>`:''}</td><td class="mut" style="font-size:14px">${esc(p.sis)}${c.cx?' <span class="tag cx">Citrix</span>':''}</td><td class="n"><b>${nf(c.tot,1)}</b></td><td class="n">${c.n}</td>${c.horas?'<td class="n mut">—</td><td class="n mut">—</td><td class="n mut">—</td>':`<td class="n">${c.t}</td><td class="n">${nf(c.pa,1)}</td><td class="n">${c.max}</td>`}</tr>`}).join('');
- $('tProc').tFoot.innerHTML=`<tr><td></td><td>Total</td><td></td><td class="n">${nf(T.h,1)}</td><td class="n">${T.n}</td><td class="n">${T.t}</td><td></td><td></td></tr>`}
+  return `<tr class="go" data-i="${i}" tabindex="0"><td class="mut">${i+1}</td><td><b>${esc(p.nome)}</b>${c.horas?` <span class="tag">horas · ${esc(p.cx)}</span>`:''}${c.rev?` <span class="rv">${c.rev} a rever</span>`:''}</td><td class="mut" style="font-size:14px">${esc(p.sis)}${c.cx?' <span class="tag cx">Citrix</span>':''}</td><td class="n"><b>${nf(c.tot,1)}</b></td><td class="n">${c.n}</td>${c.horas?'<td class="n mut">—</td>':`<td class="n">${c.t}</td>`}</tr>`}).join('');
+ $('tProc').tFoot.innerHTML=`<tr><td></td><td>Total</td><td></td><td class="n">${nf(T.h,1)}</td><td class="n">${T.n}</td><td class="n">${T.t}</td></tr>`}
 $('tProc').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r){cur=+r.dataset.i;location.hash='fluxo'}});
 $('tProc').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-i]');if(r){cur=+r.dataset.i;location.hash='fluxo'}}});
 function novo(h){snap();const id=newId();
