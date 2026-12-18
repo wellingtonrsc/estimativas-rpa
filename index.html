@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimativas de automação RPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E1726;--alt:#132036;--sf:#16233A;--ln:#25365a;--ink:#E8EEF8;--mut:#93A3BF;--ac:#3DD9C5;--bl:#3D8BFF;--warn:#FFB547;--bad:#FF6B7A;--hd:'Space Grotesk',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#F4F7FB;--alt:#E9EFF7;--sf:#fff;--ln:#D3DCEA;--ink:#0E1726;--mut:#52627d;--ac:#0B9C8A;--bl:#2563EB;--warn:#B76E00;--bad:#C8283A}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#F4F7FB;--alt:#E9EFF7;--sf:#fff;--ln:#D3DCEA;--ink:#0E1726;--mut:#52627d;--ac:#0B9C8A;--bl:#2563EB;--warn:#B76E00;--bad:#C8283A}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);color:#06201c;border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:100%}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;color:var(--mut);font-size:13px;text-align:left;padding:10px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--alt);color:var(--mut);white-space:nowrap}
+.tag.cx{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--alt);border-bottom:1px solid var(--ln)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:10px 0 0;color:var(--mut);max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.kpis b{display:block;font:700 clamp(28px,4vw,40px)/1 var(--hd);color:var(--ink)}
+.kpis b.ac{color:var(--ac)}
+.kpis span{font-size:13px;color:var(--mut)}
+.tools{margin-top:24px}
+.priv{margin:16px 0 0;padding:10px 14px;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:10px;background:var(--bg);font-size:14px;color:var(--mut);max-width:none}
+.priv b{color:var(--ink)}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;margin-top:16px;max-width:620px}
+.proj label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.proj input{font-weight:600;color:var(--ink)}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Estimativas de automação</h1>
+    <div class="proj"><label>Cliente<input id="pCli" placeholder="Nome do cliente"></label><label>Projeto<input id="pNome" placeholder="Nome do projeto"></label></div>
+    <p>Cada passo do robô vira uma ação com pontos pelo tamanho e por onde o robô trabalha; os pontos viram horas. Tudo recalcula enquanto você edita.</p>
+   </div>
+   <div class="kpis">
+    <div><b class="ac" id="kH"></b><span>horas no total estimado</span></div>
+    <div><b id="kP"></b><span>processos</span></div>
+   </div>
+  </div>
+  <div class="row tools">
+   <button id="bUndo" disabled>Desfazer</button>
+   <button id="bXlsx">Baixar Excel</button>
+   <button id="bCopy">Copiar resumo</button>
+   <button id="bJson" class="pri">Exportar projeto</button>
+   <button id="bImp" type="button">Importar projeto</button><button id="bAdd" type="button">Juntar outro projeto</button><input id="fImp" type="file" accept=".json,application/json" multiple hidden>
+   <button id="bNovo">Novo projeto</button>
+   <button id="bReset">Restaurar exemplo</button>
+   <span id="msg" class="mut" role="status"></span>
+  </div>
+  <p class="priv"><b>Seus dados ficam só neste navegador.</b> Nada do projeto é enviado para a nuvem ou para outro servidor. Para guardar ou compartilhar, clique em <b>Exportar projeto</b>: o site baixa um arquivo .json, que depois pode ser aberto em <b>Importar projeto</b>. Exporte ao terminar: se o histórico do navegador for limpo ou você usar outro computador, o projeto não aparece.</p>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;padding:14px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--ac)}
+section[data-v]{display:none}section[data-v].on{display:block}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.hd h2{font-size:clamp(26px,3.4vw,36px)}
+#tProc td:first-child{white-space:nowrap}tr.go{cursor:pointer}tr.go:hover td{background:var(--alt)}
+tfoot td{font-weight:600;border-bottom:0}
+</style>
+<nav><div class="wrap">
+ <a href="#processos">Processos</a><a href="#fluxo">Fluxo</a><a href="#grafico">Gráfico</a><a href="#referencia">Referência</a>
+</div></nav>
+
+<section data-v="processos" class="band"><div class="wrap">
+ <div class="hd"><h2>Processos e horas estimadas</h2><div class="row"><button id="bNew">Novo processo</button><button id="bNewH" hidden>Novo processo por horas</button></div></div>
+ <div class="scroll"><table class="stack" id="tProc">
+  <thead><tr><th>ID</th><th>Processo</th><th>Sistemas que acessa</th><th class="n">Total estimado (h)</th><th class="n">Ações</th><th class="n">Pontos</th><th class="n">Pontos/ação</th><th class="n">Máx.</th></tr></thead>
+  <tbody></tbody><tfoot></tfoot>
+ </table></div>
+ <p class="mut" style="font-size:14px">Clique em um processo para abrir as ações. Ações “Fora da conta” ficam listadas mas não somam.</p>
+</div></section>
+
+<style>
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.fields .w{grid-column:1/-1}
+.sum{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.sum .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sum .big b{font:700 clamp(40px,6vw,56px)/1 var(--hd);color:var(--ac)}
+.bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--bl)}
+.bars i.d{background:var(--ac)}.bars i.o{background:transparent;border:1px dashed var(--mut)}
+.bars s{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}
+#tAtv input{padding:6px 8px;min-height:40px}#tAtv td{padding:6px 6px}#tAtv .hh{max-width:6em;text-align:right}
+.rv{color:var(--bad);font-size:13px}
+.eg{border:1px solid var(--ln);border-radius:14px;background:var(--sf);margin-top:16px;overflow:hidden}
+.egh{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--alt)}
+.egh input{flex:1;font-weight:600;background:transparent;border-color:transparent;padding:6px 8px}
+.egh input:hover,.egh input:focus{border-color:var(--ln);background:var(--bg)}
+.egp{font-size:14px;color:var(--mut);white-space:nowrap}
+.acx{display:grid;grid-template-columns:2em minmax(0,1fr) 6em 44px;gap:12px;align-items:start;padding:14px 16px;border-top:1px solid var(--ln)}
+.acx .num{color:var(--mut);padding-top:9px;font-size:14px}
+.acx textarea{resize:none;overflow:hidden;line-height:1.45;min-height:44px;display:block}
+.acx textarea.obs{margin-top:8px;color:var(--mut);font-size:15px}
+.acr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11em);gap:8px;margin-top:8px}
+.acp{text-align:right;padding-top:4px}.acp b{display:block;font:700 26px/1.1 var(--hd)}.acp span{font-size:13px;color:var(--mut)}
+.addh{margin:4px 16px 14px;border-style:dashed;color:var(--mut)}
+@media(max-width:640px){.acx{grid-template-columns:minmax(0,1fr) 44px}.acx .num{display:none}.acp{grid-column:1;text-align:left;display:flex;gap:6px;align-items:baseline}.acx .del{grid-row:1;grid-column:2}.acr{grid-template-columns:1fr}}
+.del{min-height:40px;padding:0 10px;color:var(--mut)}
+@media(max-width:860px){.fl{grid-template-columns:1fr}}
+</style>
+<section data-v="fluxo" class="band"><div class="wrap">
+ <div class="hd"><div class="row" style="flex:1"><select id="sProc" aria-label="Processo" style="max-width:520px;font-weight:600"></select></div><button id="bDelP">Excluir processo</button></div>
+ <div class="fl">
+  <div class="fields">
+   <label class="w">Processo<input id="fNome"></label>
+   <label class="w">Sistemas que acessa<input id="fSis"></label>
+   <label>Criticidade (Lista de RPAs)<select id="fCrit"><option>1. Crítica</option><option>2. Alta</option><option>3. Média</option><option>4. Baixa</option></select></label>
+   <label id="lCx">Complexidade (fases fixas)<select id="fCx"><option>Alto</option><option>Médio</option><option>Baixo</option></select></label>
+  </div>
+  <div class="sum" id="sum"></div>
+ </div>
+ <h3 id="hAct" style="margin:32px 0 10px;font-size:22px">Ações do fluxo</h3>
+ <div class="scroll" id="wHrs" hidden><table id="tAtv" class="stack"><thead><tr><th>#</th><th>Atividade</th><th class="n">Horas</th><th>Observação</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+ <div id="wPts"><div id="acts"></div></div>
+ <div class="row" style="margin-top:12px"><button id="bAddA">Adicionar ação</button><span class="mut" id="hintA" style="font-size:14px"></span></div>
+</div></section>
+
+<style>
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:28px}
+.cr{display:grid;grid-template-columns:minmax(8em,20em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin-top:7px}
+.cr i{display:block;height:18px;border-radius:4px;background:var(--ac)}
+.cr i.c{background:var(--ac)}
+.cr .two{display:grid;gap:3px}.cr .two i{height:8px}.cr .two i.m{background:var(--warn)}
+.cr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{display:flex;flex-wrap:wrap;gap:28px;margin-top:18px}
+.fig b{display:block;font:700 34px/1 var(--hd)}.fig span{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.ch{grid-template-columns:1fr}}
+</style>
+<section data-v="grafico" class="band"><div class="wrap">
+ <div class="hd"><h2>Horas por fluxo</h2><p id="gS" class="mut" style="margin:0"></p></div>
+ <div id="g1"></div>
+</div></section>
+
+
+<style>
+.ref h3{font-size:26px;margin:44px 0 6px}
+.ref .lead{color:var(--mut);margin:0;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.steps .sum h4{margin:0 0 6px;font-size:18px}.steps .sum p{margin:0;color:var(--mut);font-size:15px}
+.steps .n1{font:700 34px/1 var(--hd);color:var(--ac);margin-bottom:8px}
+.try{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:stretch}
+.try .f{display:grid;gap:12px}.try label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.res{background:var(--alt);border:1px solid var(--ln);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.res .eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font:700 26px/1.2 var(--hd)}
+.res .eq i{font-style:normal;color:var(--mut);font-weight:400}.res .eq .ac{color:var(--ac)}
+.res p{margin:0;color:var(--mut);font-size:15px}
+.acc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.acc .sum{display:flex;flex-direction:column;gap:8px}.acc h4{margin:0;font-size:17px}.acc p{margin:0;font-size:14px;color:var(--mut);flex:1}
+.acc .mx{font:700 30px/1 var(--hd);color:var(--ac)}.acc .mx span{font:400 14px Inter,sans-serif;color:var(--mut)}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.cat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
+.cat h4{margin:0 0 10px;font-size:17px}
+.cat ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cat li{display:grid;grid-template-columns:7.5em minmax(0,1fr);row-gap:2px;gap:10px;font-size:14px;align-items:baseline;border-top:1px solid var(--ln);padding-top:8px}
+.cat li b{font-weight:600}.cat li em{grid-column:2;font-style:normal;color:var(--ac);font-size:13px}
+.ph{margin-top:16px;display:grid;gap:8px;max-width:820px}
+.ph div{display:grid;grid-template-columns:12em minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:15px}
+.ph i{display:block;height:14px;border-radius:7px;background:var(--bl)}.ph i.d{background:var(--ac)}.ph i.o{background:transparent;border:1px dashed var(--mut)}
+.ph s{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums}
+.ph small{grid-column:1/-1;color:var(--mut);font-size:13px;margin:-4px 0 4px}
+details.adv{margin-top:44px;border:1px solid var(--ln);border-radius:14px;background:var(--sf)}
+details.adv summary{cursor:pointer;padding:16px 18px;font-weight:600;min-height:44px}
+details.adv .in{padding:0 18px 18px}
+.rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:12px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px 12px;align-items:center;font-size:15px}
+#tLv input{max-width:5em;padding:6px 8px;min-height:40px}
+@media(max-width:900px){.steps,.try,.cats,.rf{grid-template-columns:1fr}.acc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.acc{grid-template-columns:1fr}.cat li{grid-template-columns:1fr}.cat li em{grid-column:1}.ph div{grid-template-columns:8em minmax(0,1fr) 4.5em}}
+</style>
+<section data-v="referencia" class="band ref"><div class="wrap">
+ <div class="hd"><h2>Como calculamos as horas</h2></div>
+ <p class="lead">Em vez de chutar um número para o fluxo inteiro, medimos o esforço de cada passo que o robô vai fazer e somamos.</p>
+ <div class="steps">
+  <div class="sum"><div class="n1">1</div><h4>Listamos cada passo</h4><p>A partir da documentação, escrevemos tudo o que o robô faz: entrar no sistema, abrir uma tela, preencher campos, ler uma planilha, mandar um e-mail.</p></div>
+  <div class="sum"><div class="n1">2</div><h4>Cada passo vale pontos</h4><p>Quanto maior o passo e mais difícil o robô enxergar a tela, mais pontos. Um passo simples vale 1 ou 2; um passo grande num sistema remoto chega a 15.</p></div>
+  <div class="sum"><div class="n1">3</div><h4>Pontos viram horas</h4><p id="stp3"></p></div>
+ </div>
+
+ <h3>Experimente</h3>
+ <p class="lead">Escolha um passo e veja quanto ele vale.</p>
+ <div class="try"><div class="f">
+  <label>O que o robô faz<select id="tCat"></select></label>
+  <label>Tamanho do passo<select id="tLvl"></select></label>
+  <label>Onde o robô trabalha<select id="tAcc"></select></label>
+ </div><div class="res" id="tRes"></div></div>
+
+ <h3>Onde o robô trabalha</h3>
+ <p class="lead">É o que mais muda o esforço. O robô “vê” cada sistema de um jeito, e o mesmo passo vale o número de vezes indicado.</p>
+ <div class="acc" id="accCards"></div>
+
+ <h3>Tamanho de cada tipo de passo</h3>
+ <p class="lead">Como reconhecer se um passo é simples, intermediário ou complexo, e quantos pontos ele vale.</p>
+ <div class="cats" id="refCats"></div>
+
+ <h3>Do desenvolvimento ao total</h3>
+ <p class="lead" id="phLead"></p>
+ <div class="ph" id="phBars"></div>
+
+ <details class="adv"><summary>Ajustar pesos e parâmetros (equipe técnica)</summary><div class="in">
+  <p class="mut" style="font-size:14px;margin:0 0 8px">Qualquer mudança aqui recalcula todos os processos do projeto.</p>
+  <div class="rf">
+   <div class="sum"><h4 style="margin:0 0 12px">Peso de onde o robô trabalha</h4><div class="kv" id="kvPeso"></div></div>
+   <div class="sum"><h4 style="margin:0 0 12px">Parâmetros</h4><div class="kv" id="kvPar"></div></div>
+  </div>
+  <div class="sum" style="margin-top:20px"><h4 style="margin:0 0 12px">Peso de cada passo</h4><div class="scroll"><table id="tLv"><thead><tr><th>Ação-padrão</th><th class="n">Peso</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="sum" id="fxBox" style="margin-top:20px"><h4 style="margin:0 0 12px">Fases fixas por complexidade (processos por horas)</h4><div class="scroll"><table id="tFx"><thead><tr><th>Fase fixa</th><th class="n">Alto</th><th class="n">Médio</th><th class="n">Baixo</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div></div>
+ </div></details>
+</div></section>
+
+<script id="seed" type="application/json">{"peso": {"Web": 2, "Desktop": 3, "OCR / pixel": 5, "Sem tela": 1}, "params": {"hpp": 1.5, "setup": 4, "testes": 0.2, "hom": 0.1, "deploy": 0.05, "oa": 0.15, "hpd": 8}, "acoes": [{"n": "Navegação de menus baixa", "d": "Até 2 cliques, caminho fixo", "w": 1, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Navegação de menus média", "d": "3 a 5 cliques, ou uso de filtros", "w": 2, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Navegação de menus alta", "d": "6 ou mais cliques, pop-ups ou caminho que varia", "w": 3, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Login / autenticação baixa", "d": "Usuário e senha em uma única tela", "w": 1, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Login / autenticação média", "d": "Campos extras (sistema, mandante, empresa) ou 2 acessos em sequência", "w": 2, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Login / autenticação alta", "d": "3 ou mais telas de acesso, ou confirmações no caminho, MFA", "w": 3, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Leitura de dados do sistema baixa", "d": "Até 3 campos, sempre no mesmo lugar", "w": 1, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Leitura de dados do sistema média", "d": "4 a 10 campos, ou uma lista", "w": 2, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Leitura de dados do sistema alta", "d": "11 ou mais campos, ou dado dentro de um documento", "w": 3, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Preenchimento de formulário baixa", "d": "Até 5 campos", "w": 1, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Preenchimento de formulário média", "d": "6 a 15 campos", "w": 2, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Preenchimento de formulário alta", "d": "16 ou mais campos, ou campos que mudam conforme o caso", "w": 3, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Leitura de arquivo Excel baixa", "d": "1 aba, colunas fixas", "w": 1, "a": ["Sem tela"]}, {"n": "Leitura de arquivo Excel média", "d": "Várias abas, ou uso de filtros", "w": 2, "a": ["Sem tela"]}, {"n": "Leitura de arquivo Excel alta", "d": "Layout que varia, ou dados que precisam de tratamento", "w": 3, "a": ["Sem tela"]}, {"n": "Comparação de valores (de-para) baixa", "d": "1 campo, com correspondência exata", "w": 1, "a": ["Sem tela"]}, {"n": "Comparação de valores (de-para) média", "d": "2 a 4 campos, ou faixas de valor", "w": 2, "a": ["Sem tela"]}, {"n": "Comparação de valores (de-para) alta", "d": "5 ou mais campos, exceções ou nomes escritos de forma diferente", "w": 3, "a": ["Sem tela"]}, {"n": "Manipulação de arquivo baixa", "d": "Mover, renomear ou gravar um valor em posição fixa", "w": 1, "a": ["Sem tela"]}, {"n": "Manipulação de arquivo média", "d": "Converter o formato, ou gravar várias linhas", "w": 2, "a": ["Sem tela"]}, {"n": "Manipulação de arquivo alta", "d": "Criar, juntar ou separar arquivos, ou tratar os dados", "w": 3, "a": ["Sem tela"]}, {"n": "Enviar e-mail baixa", "d": "Qualquer envio de e-mail, com ou sem anexo", "w": 1, "a": ["Sem tela"]}, {"n": "Ler e-mail baixa", "d": "Assunto conhecido, dado sempre no mesmo lugar", "w": 1, "a": ["Sem tela"]}, {"n": "Ler e-mail média", "d": "Filtrar várias mensagens, ou baixar anexo", "w": 2, "a": ["Sem tela"]}, {"n": "Ler e-mail alta", "d": "Texto livre, ou formato que varia", "w": 3, "a": ["Sem tela"]}, {"n": "Download / upload de arquivo baixa", "d": "Baixar ou enviar um arquivo pela tela do sistema", "w": 1, "a": ["Web", "Desktop", "OCR / pixel"]}, {"n": "Cálculo de valores baixa", "d": "Uma conta direta, ou cálculo de data", "w": 1, "a": ["Sem tela"]}, {"n": "Cálculo de valores média", "d": "Média de uma lista, ou 2 a 4 fórmulas", "w": 2, "a": ["Sem tela"]}, {"n": "Cálculo de valores alta", "d": "5 ou mais fórmulas, ou contas que dependem umas das outras", "w": 3, "a": ["Sem tela"]}, {"n": "Solução de captcha baixa", "d": "Letras ou números legíveis, ou solução pronta que pode ser migrada do robô atual", "w": 3, "a": ["Web"]}, {"n": "Solução de captcha média", "d": "Letras distorcidas ou conta, com apoio de um serviço de leitura", "w": 5, "a": ["Web"]}, {"n": "Solução de captcha alta", "d": "Escolha de imagens, ou verificação de comportamento (reCAPTCHA, hCaptcha)", "w": 8, "a": ["Web"]}, {"n": "Formatação de dados baixa", "d": "1 ajuste simples, como maiúsculas ou data", "w": 1, "a": ["Sem tela"]}, {"n": "Formatação de dados média", "d": "2 a 4 ajustes, como máscara de telefone ou completar com zeros", "w": 2, "a": ["Sem tela"]}, {"n": "Formatação de dados alta", "d": "5 ou mais ajustes, ou regras que mudam conforme o campo", "w": 3, "a": ["Sem tela"]}, {"n": "Consulta a banco de dados baixa", "d": "Consulta pronta, fornecida pela área ou pela TI", "w": 1, "a": ["Sem tela"]}, {"n": "Consulta a banco de dados média", "d": "Consulta a montar, com filtros ou até 4 tabelas", "w": 2, "a": ["Sem tela"]}, {"n": "Consulta a banco de dados alta", "d": "5 ou mais tabelas, ou edição de registros", "w": 3, "a": ["Sem tela"]}, {"n": "Permanência de dados entre execuções (requisito)", "d": "Saber a última execução, se o item já foi tratado e se deve executar, e guardar em banco de dados", "w": 8, "a": ["Sem tela"]}, {"n": "Interdependência entre fluxos (requisito)", "d": "Um fluxo depende do resultado de outro, ou os dois dividem o mesmo trabalho", "w": 3, "a": ["Sem tela"]}, {"n": "Alto volume de processamento (requisito)", "d": "Milhares de itens por dia: processar em lotes, controlar o tempo por item e testar com carga", "w": 5, "a": ["Sem tela"]}, {"n": "Extração de documento com IA baixa", "d": "Documento padronizado, poucos campos", "w": 4, "a": ["Sem tela"]}, {"n": "Extração de documento com IA média", "d": "Vários campos, ou layout com variações", "w": 6, "a": ["Sem tela"]}, {"n": "Extração de documento com IA alta", "d": "Documento longo, campos espalhados, escrita à mão ou carimbo", "w": 8, "a": ["Sem tela"]}], "cortes": {"vol": 500, "comp": 80}, "fases": {"Alto": [16, 16, 8, 24], "Médio": [8, 8, 4, 12], "Baixo": [4, 4, 2, 6]}, "projeto": {"cliente": "Cliente Exemplo", "nome": "Projeto de demonstração"}, "sv": 7, "ex": false, "procs": [{"id": "EX-001", "nome": "EX-001 - Lançamentos de planilha", "sis": "Excel; portal web; e-mail", "crit": "", "nota": "", "acts": [["Requisito", "Controlar o status de cada item entre execuções", "Permanência de dados entre execuções (requisito)", "Sem tela", ""], ["1. Planilha", "Ler planilha de lançamentos", "Leitura de arquivo Excel baixa", "Sem tela", ""], ["1. Planilha", "Validar valores obrigatórios", "Comparação de valores (de-para) baixa", "Sem tela", ""], ["2. Sistema web", "Login no portal", "Login / autenticação baixa", "Web", ""], ["2. Sistema web", "Abrir tela de lançamento", "Navegação de menus baixa", "Web", ""], ["2. Sistema web", "Preencher lançamento", "Preenchimento de formulário média", "Web", "Cerca de 8 campos"], ["2. Sistema web", "Ler número gerado", "Leitura de dados do sistema baixa", "Web", ""], ["3. Retorno", "Gravar resultado na planilha", "Manipulação de arquivo média", "Sem tela", ""], ["3. Retorno", "Enviar e-mail de resumo", "Enviar e-mail baixa", "Sem tela", ""]]}, {"id": "EX-002", "nome": "EX-002 - Atualização bancária", "sis": "Sistema de chamados (Web); ERP via Citrix", "crit": "", "nota": "", "acts": [["1. Chamado", "Login no sistema de chamados", "Login / autenticação baixa", "Web", ""], ["1. Chamado", "Filtrar chamados pendentes", "Navegação de menus média", "Web", ""], ["1. Chamado", "Ler dados do fornecedor", "Leitura de dados do sistema média", "Web", ""], ["2. ERP via Citrix", "Abrir Citrix e ERP", "Login / autenticação baixa", "OCR / pixel", "Acesso remoto: o robô vê só a imagem da tela"], ["2. ERP via Citrix", "Buscar fornecedor", "Navegação de menus média", "OCR / pixel", ""], ["2. ERP via Citrix", "Atualizar dados bancários", "Preenchimento de formulário baixa", "OCR / pixel", ""], ["2. ERP via Citrix", "Formatar agência e conta", "Formatação de dados média", "Sem tela", ""], ["3. Fechar", "Fechar chamado", "Preenchimento de formulário baixa", "Web", ""]]}, {"id": "EX-003", "nome": "EX-003 - Notas fiscais por e-mail", "sis": "E-mail; PDF (IA); ERP (programa instalado)", "crit": "", "nota": "", "acts": [["1. E-mail", "Ler e-mails com notas anexas", "Ler e-mail média", "Sem tela", ""], ["1. E-mail", "Salvar anexos em PDF", "Manipulação de arquivo baixa", "Sem tela", ""], ["2. Documento", "Extrair dados da nota", "Extração de documento com IA média", "Sem tela", "Layout varia entre emissores"], ["2. Documento", "Conferir pedido de compra", "Comparação de valores (de-para) média", "Sem tela", ""], ["3. Registro", "Login no ERP", "Login / autenticação baixa", "Desktop", "Programa instalado"], ["3. Registro", "Lançar nota no ERP", "Preenchimento de formulário média", "Desktop", ""], ["3. Registro", "Atualizar grid de monitoramento", "Consulta a banco de dados baixa", "Sem tela", ""]]}], "nv": 1}</script>
+<script>
+{
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const ACC=['Web','Desktop','OCR / pixel','Sem tela'];
+const KEY='estim-rpa-v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(',','.'));return isFinite(n)?n:null};
+let S, hist=[], cur=0;
+const ord=(a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR',{numeric:true,sensitivity:'base'});let UID=0;const newId=()=>'P'+Date.now().toString(36)+(UID++).toString(36);
+function joinN(o){if(!o.nv){o.procs.forEach(p=>{if(p.id&&!String(p.nome||'').startsWith(p.id))p.nome=p.id+' - '+(p.nome||'')});o.nv=1}const u=new Set();o.procs.forEach(p=>{if(!p.id||u.has(p.id))p.id=newId();u.add(p.id)})}
+function sortP(){const k=S.procs[cur]&&S.procs[cur].id;S.procs.sort(ord);if(k)cur=Math.max(0,S.procs.findIndex(p=>p.id===k))}
+const SHORT={};
+function fix(o){if(!o.fases)o.fases=clone(SEED.fases);const K=String.fromCharCode(67,79,70,67,79);const legacy=!o.projeto||o.ex||o.projeto.cliente===K;if(!o.projeto)o.projeto=clone(SEED.projeto);
+ if(!legacy){joinN(o);o.procs.sort(ord);return o}
+ o.ex=true;o.procs.forEach(p=>(p.acts||[]).forEach(a=>a.forEach((v,i)=>{if(typeof v==='string'&&v.includes(K))a[i]=v.split(' ('+K+')').join('').split(K).join('cliente')})));
+ const have=new Set(o.procs.map(p=>p.id));if(!o.sv)SEED.procs.forEach(p=>{if(!have.has(p.id)&&p.modo==='horas')o.procs.push(clone(p))});{const hv=new Set(o.acoes.map(a=>a.n));SEED.acoes.forEach(a=>{if(!hv.has(a.n))o.acoes.push(clone(a))})}
+ if((o.sv||1)<(SEED.sv||1)){SEED.procs.filter(p=>!p.modo).forEach(p=>{const i=o.procs.findIndex(q=>q.id===p.id);if(i>=0&&(o.procs[i].modo==="horas"))o.procs[i]=clone(p)});
+  if((o.sv||1)<7){o.procs.forEach(p=>{const m=SHORT[p.id];if(m)(p.acts||[]).forEach(a=>{if(m[a[1]])a[1]=m[a[1]]})});if(!o.projeto.cliente)o.projeto.cliente=SEED.projeto.cliente}
+  o.sv=SEED.sv}
+ joinN(o);o.procs.sort(ord);return o}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.procs)return fix(o)}}catch(e){}return clone(SEED)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();$('bUndo').disabled=false}
+function commit(){persist();renderAll()}
+function say(t){$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',Math.max(4000,t.length*70))}
+
+const W=()=>Object.fromEntries(S.acoes.map(a=>[a.n,a]));
+function pts(a,w){if(!a[2])return null;const x=w[a[2]];if(!x||!x.a.includes(a[3]))return 'rev';return x.w*S.peso[a[3]]}
+const FN=['Levantamento de requisitos','Homologação','Lançamento em produção','Operação assistida'];
+function calc(p){
+ if(p.modo==='horas'){const f=S.fases[p.cx]||[0,0,0,0],dev=p.ativ.reduce((s,a)=>s+(num(a[1])||0),0),fx=f.reduce((s,v)=>s+v,0);
+  return{horas:true,ps:[],n:p.ativ.length,t:0,max:0,pa:0,rev:0,dev,f,fx,tot:dev+fx,dias:(dev+fx)/S.params.hpd,cx:/citrix/i.test(p.sis||'')}}
+ const w=W(),ps=p.acts.map(a=>pts(a,w)),ok=ps.filter(v=>typeof v==='number');
+ const P=S.params,t=ok.reduce((s,v)=>s+v,0),dev=t*P.hpp;
+ const r={ps,n:ok.length,t,max:ok.length?Math.max(...ok):0,rev:ps.filter(v=>v==='rev').length,dev,setup:P.setup,tes:dev*P.testes,hom:dev*P.hom,dep:dev*P.deploy,oa:dev*P.oa};
+ r.tot=r.dev+r.setup+r.tes+r.hom+r.dep;r.dias=r.tot/P.hpd;r.pa=r.n?r.t/r.n:0;
+ r.cx=/citrix/i.test(p.sis||'');return r}
+
+/* ---------- topo ---------- */
+function renderTop(){if(document.activeElement!==$('pCli'))$('pCli').value=S.projeto.cliente||'';if(document.activeElement!==$('pNome'))$('pNome').value=S.projeto.nome||'';let h=0,a=0;S.procs.forEach(p=>{const c=calc(p);h+=c.tot;a+=c.n});
+ $('kH').textContent=nf(h);$('kP').textContent=S.procs.length;}
+
+/* ---------- processos ---------- */
+function renderProc(){let T={h:0,n:0,t:0};if(!S.procs.length){$('tProc').tBodies[0].innerHTML='<tr><td colspan="8" class="mut" style="padding:28px 10px">Nenhum processo ainda. Use “Novo processo” para começar.</td></tr>';$('tProc').tFoot.innerHTML='';return}
+ $('tProc').tBodies[0].innerHTML=S.procs.map((p,i)=>{const c=calc(p);T.h+=c.tot;T.n+=c.n;T.t+=c.t;
+  return `<tr class="go" data-i="${i}" tabindex="0"><td class="mut">${i+1}</td><td><b>${esc(p.nome)}</b>${c.horas?` <span class="tag">horas · ${esc(p.cx)}</span>`:''}${c.rev?` <span class="rv">${c.rev} a rever</span>`:''}</td><td class="mut" style="font-size:14px">${esc(p.sis)}${c.cx?' <span class="tag cx">Citrix</span>':''}</td><td class="n"><b>${nf(c.tot,1)}</b></td><td class="n">${c.n}</td>${c.horas?'<td class="n mut">—</td><td class="n mut">—</td><td class="n mut">—</td>':`<td class="n">${c.t}</td><td class="n">${nf(c.pa,1)}</td><td class="n">${c.max}</td>`}</tr>`}).join('');
+ $('tProc').tFoot.innerHTML=`<tr><td></td><td>Total</td><td></td><td class="n">${nf(T.h,1)}</td><td class="n">${T.n}</td><td class="n">${T.t}</td><td></td><td></td></tr>`}
+$('tProc').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r){cur=+r.dataset.i;location.hash='fluxo'}});
+$('tProc').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-i]');if(r){cur=+r.dataset.i;location.hash='fluxo'}}});
+function novo(h){snap();const id=newId();
+ S.procs.push(h?{id,nome:'Novo processo',sis:'',modo:'horas',cx:'Médio',nota:'',crit:'3. Média',sit:'Em branco',ativ:[['Setup e arquitetura',6,'']],acts:[]}:{id,nome:'Novo processo',sis:'',nota:'',crit:'3. Média',sit:'Em branco',acts:[['1. ','','','Web','']]});
+ S.procs.sort(ord);cur=S.procs.findIndex(p=>p.id===id);commit();location.hash='fluxo'}
+$('bNew').onclick=()=>novo(false);$('bNewH').onclick=()=>novo(true);
+
+/* ---------- fluxo ---------- */
+const F={fNome:'nome',fSis:'sis',fCrit:'crit',fCx:'cx'};
+function optsPad(sel){return '<option value="">— fora da conta —</option>'+S.acoes.map(a=>`<option${a.n===sel?' selected':''}>${esc(a.n)}</option>`).join('')+(sel&&!S.acoes.some(a=>a.n===sel)?`<option selected>${esc(sel)}</option>`:'')}
+function optsAcc(sel){return '<option value=""></option>'+ACC.map(a=>`<option${a===sel?' selected':''}>${a}</option>`).join('')}
+function renderFluxo(){
+ if(cur>=S.procs.length)cur=0;const p=S.procs[cur];if(!p){location.hash='processos';return}
+ $('sProc').innerHTML=S.procs.map((q,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(q.nome)}</option>`).join('');
+ for(const id in F){const v=p[F[id]];$(id).value=v==null?'':v}
+ const H=p.modo==='horas';$('lCx').hidden=!H;$('wHrs').hidden=!H;$('wPts').hidden=H;$('hAct').textContent=H?'Atividades do fluxo':'Ações do fluxo';
+ $('bAddA').textContent=H?'Adicionar atividade':'Nova etapa';$('hintA').textContent=H?'As horas das atividades somam o desenvolvimento.':'Use “+ Ação nesta etapa” dentro de cada etapa. Deixe a ação-padrão vazia para registrar um item fora da conta.';
+ if(H){$('tAtv').tBodies[0].innerHTML=p.ativ.map((a,j)=>`<tr data-j="${j}"><td class="mut">${j+1}</td><td><input data-k="0" value="${esc(a[0])}" aria-label="Atividade"></td><td class="n"><input class="hh" data-k="1" inputmode="decimal" value="${esc(a[1])}" aria-label="Horas"></td><td><input data-k="2" value="${esc(a[2])}" aria-label="Observação"></td><td><button class="del" data-del="${j}" aria-label="Remover atividade ${j+1}">✕</button></td></tr>`).join('');
+  $('acts').innerHTML='';return renderCalc()}
+ const w=W();
+ const G=[];p.acts.forEach((a,j)=>{const g=G[G.length-1];if(g&&g.e===a[0])g.r.push(j);else G.push({e:a[0],r:[j]})});
+ $('acts').innerHTML=G.map(g=>`<div class="eg"><div class="egh"><input data-et="${g.r.join(',')}" value="${esc(g.e)}" aria-label="Nome da etapa"><span class="egp" data-gp="${g.r.join(',')}"></span></div>
+ ${g.r.map(j=>{const a=p.acts[j];return `<div class="acx" data-j="${j}"><span class="num">${j+1}</span><div>
+  <textarea data-k="1" rows="1" aria-label="Ação no fluxo" placeholder="Ação no fluxo">${esc(a[1])}</textarea>
+  <div class="acr"><select data-k="2" aria-label="Ação-padrão">${optsPad(a[2])}</select><select data-k="3" aria-label="Acesso">${optsAcc(a[3])}</select></div>
+  <textarea data-k="4" class="obs" rows="1" aria-label="Observação" placeholder="Observação">${esc(a[4])}</textarea></div>
+  <div class="acp"><b class="pv"></b><span>pontos</span></div>
+  <button class="del" data-del="${j}" aria-label="Remover ação ${j+1}">✕</button></div>`}).join('')}
+ <button class="addh" data-add="${g.r[g.r.length-1]}">+ Ação nesta etapa</button></div>`).join('');
+ fit();
+ renderCalc()}
+function renderCalc(){const p=S.procs[cur],c=calc(p),P=S.params;
+ if(c.horas){const mx=Math.max(c.dev,1),bar=(l,v,cl)=>`<div><span>${l}</span><i class="${cl}" style="width:${Math.max(v/mx*100,1)}%"></i><s>${nf(v,1)} h</s></div>`;
+  $('tAtv').tFoot.innerHTML=`<tr><td></td><td><b>Desenvolvimento</b></td><td class="n"><b>${nf(c.dev,1)}</b></td><td></td><td></td></tr>`;
+  $('sum').innerHTML=`<div class="big"><b>${nf(c.tot,1)} h</b><span class="mut">cerca de ${nf(Math.ceil(c.dias))} dias úteis de ${nf(P.hpd)} horas</span></div>
+  <p class="mut" style="margin:6px 0 4px;font-size:14px">${esc(p.cx)} · ${nf(c.dev,1)} h de desenvolvimento em ${c.n} atividades + ${nf(c.fx)} h de fases fixas</p>
+  <div class="bars">${bar('Desenvolvimento',c.dev,'d')}${FN.map((n,i)=>bar(n,c.f[i],'')).join('')}</div>
+  <p class="mut" style="margin:10px 0 0;font-size:13px">Neste modelo a operação assistida entra no total.</p>`;return renderTop()}
+ document.querySelectorAll('#acts .acx').forEach(r=>{const v=c.ps[+r.dataset.j];r.querySelector('.pv').innerHTML=v==null?'<span class="mut">—</span>':v==='rev'?'<span class="rv" style="font-size:14px">Rever acesso</span>':v});
+ document.querySelectorAll('#acts [data-gp]').forEach(el=>{const t=el.dataset.gp.split(',').reduce((s,j)=>s+(typeof c.ps[+j]==='number'?c.ps[+j]:0),0);el.textContent=`${t} pontos · ${nf(t*P.hpp,1)} h`});
+ const mx=Math.max(c.dev,1),bar=(l,v,cl,txt)=>`<div><span>${l}</span><i class="${cl}" style="width:${Math.max(v/mx*100,1)}%"></i><s>${nf(v,1)} h</s></div>`;
+ $('sum').innerHTML=`<div class="big"><b>${nf(c.tot,1)} h</b><span class="mut">cerca de ${nf(Math.ceil(c.dias))} dias úteis de ${nf(P.hpd)} horas</span></div>
+ <p class="mut" style="margin:6px 0 4px;font-size:14px">${c.t} pontos em ${c.n} ações × ${nf(P.hpp,1)} h por ponto · média ${nf(c.pa,1)} e máxima ${c.max} pontos por ação${c.rev?` · <span class="rv">${c.rev} ação(ões) com acesso a rever</span>`:''}</p>
+ <div class="bars">${bar('Desenvolvimento',c.dev,'d')}${bar('Arquitetura e setup',c.setup,'')}${bar(`Testes (${nf(P.testes*100)}%)`,c.tes,'')}${bar(`Homologação (${nf(P.hom*100)}%)`,c.hom,'')}${bar(`Deploy (${nf(P.deploy*100)}%)`,c.dep,'')}${bar(`Operação assistida (${nf(P.oa*100)}%)`,c.oa,'o')}</div>
+ <p class="mut" style="margin:10px 0 0;font-size:13px">A operação assistida corre em paralelo com outras atividades e fica fora do total.</p>`;
+ renderTop()}
+$('sProc').onchange=e=>{cur=+e.target.value;renderFluxo()};
+for(const id in F){$(id).addEventListener('change',e=>{snap();let v=e.target.value;S.procs[cur][F[id]]=v;persist();if(F[id]==='nome'){sortP();persist();renderFluxo()}else renderCalc()})}
+function fit(el){(el?[el]:document.querySelectorAll('#acts textarea')).forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'})}
+addEventListener('resize',()=>fit());
+$('acts').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});
+$('acts').addEventListener('change',e=>{const t=e.target,A=S.procs[cur].acts;
+ if(t.dataset.et!=null){snap();t.dataset.et.split(',').forEach(j=>A[+j][0]=t.value);persist();return renderFluxo()}
+ const k=t.dataset.k;if(k==null)return;const j=+t.closest('.acx').dataset.j;snap();A[j][+k]=t.value;persist();renderCalc()});
+$('acts').addEventListener('click',e=>{const A=S.procs[cur].acts,d=e.target.closest('[data-del]'),ad=e.target.closest('[data-add]');
+ if(d){snap();A.splice(+d.dataset.del,1);persist();return renderFluxo()}
+ if(ad){const j=+ad.dataset.add;snap();A.splice(j+1,0,[A[j][0],'','',A[j][3],'']);persist();renderFluxo();const r=document.querySelector(`#acts .acx[data-j="${j+1}"] textarea`);r&&r.focus()}});
+$('tAtv').addEventListener('change',e=>{const k=e.target.dataset.k;if(k==null)return;const j=+e.target.closest('tr').dataset.j;snap();S.procs[cur].ativ[j][+k]=k==='1'?(num(e.target.value)??0):e.target.value;persist();renderCalc()});
+$('tAtv').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;snap();S.procs[cur].ativ.splice(+d.dataset.del,1);persist();renderFluxo()});
+$('bAddA').onclick=()=>{if(S.procs[cur].modo==='horas'){snap();S.procs[cur].ativ.push(['',0,'']);persist();renderFluxo();const r=$('tAtv').tBodies[0].lastElementChild;r&&r.querySelector('input').focus();return}
+ snap();const a=S.procs[cur].acts,l=a[a.length-1];a.push(['Nova etapa','','',l?l[3]:'Web','']);persist();renderFluxo();const r=[...document.querySelectorAll('#acts .egh input')].pop();r&&(r.focus(),r.select())};
+$('bDelP').onclick=()=>{const p=S.procs[cur];if($('bDelP').dataset.ok!==p.id){$('bDelP').dataset.ok=p.id;$('bDelP').textContent='Confirmar exclusão';setTimeout(()=>{$('bDelP').textContent='Excluir processo';delete $('bDelP').dataset.ok},4000);return}
+ snap();S.procs.splice(cur,1);cur=0;$('bDelP').textContent='Excluir processo';delete $('bDelP').dataset.ok;commit();say(p.nome+' excluído. Use Desfazer para voltar.');location.hash='processos'};
+
+/* ---------- gráfico ---------- */
+function renderGraf(){
+ const L=S.procs.map(p=>({p,c:calc(p)})).sort((a,b)=>b.c.tot-a.c.tot),tot=L.reduce((s,x)=>s+x.c.tot,0),mh=Math.max(...L.map(x=>x.c.tot),1);
+ $('gS').textContent=`${nf(tot)} horas em ${L.length} fluxos`;
+ $('g1').innerHTML=L.map(x=>`<div class="cr"><span>${esc(x.p.nome)}</span><i style="width:${x.c.tot/mh*100}%"></i><span>${nf(x.c.tot)} h</span></div>`).join('')}
+
+/* ---------- referência ---------- */
+const PAR=[['hpp','Horas por ponto',1],['setup','Arquitetura e setup (horas)',1],['testes','Testes (% das horas de desenvolvimento)',100],['hom','Homologação (% das horas de desenvolvimento)',100],['deploy','Deploy (% das horas de desenvolvimento)',100],['oa','Operação assistida (% do desenvolvimento, fora do total)',100],['hpd','Horas por dia útil',1]];
+function renderFx(){const t=[0,0,0];$('tFx').tBodies[0].innerHTML=FN.map((n,i)=>`<tr><td>${n}</td>${['Alto','Médio','Baixo'].map((c,j)=>{t[j]+=S.fases[c][i];return `<td class="n"><input style="max-width:5em;padding:6px 8px;min-height:40px" data-fc="${c}" data-fi="${i}" inputmode="decimal" value="${S.fases[c][i]}" aria-label="${n} ${c}"></td>`}).join('')}</tr>`).join('');
+ $('tFx').tFoot.innerHTML=`<tr><td><b>Total de fases fixas</b></td>${t.map(v=>`<td class="n"><b>${v}h</b></td>`).join('')}</tr>`}
+$('tFx').addEventListener('change',e=>{const v=num(e.target.value);if(v==null)return;snap();S.fases[e.target.dataset.fc][+e.target.dataset.fi]=v;commit()});
+const ACD={'Web':['No navegador','Sites e portais, como ERPs web e portais de chamados. O robô lê a estrutura da página: é o caminho mais estável.'],'Desktop':['Programa instalado','Programas no computador, como SAP GUI e Excel. O robô lê os campos da janela.'],'OCR / pixel':['Acesso remoto (Citrix)','O robô recebe só uma imagem da tela e precisa reconhecer textos e posições, como numa foto. Dá mais trabalho construir e testar.'],'Sem tela':['Sem tela','Trabalho de bastidor: ler arquivos e e-mails, consultar banco de dados, fazer contas e comparações.']};
+const LVL=/ (baixa|média|alta)$/,LN={baixa:'Simples',média:'Intermediário',alta:'Complexo','':'Valor fixo'};
+function cats(){const G=[];S.acoes.forEach((a,i)=>{const m=a.n.match(LVL),c=m?a.n.replace(LVL,''):a.n.replace(/ \(requisito\)$/,''),g=G.find(x=>x.c===c);const it={i,a,l:m?m[1]:''};if(g)g.it.push(it);else G.push({c,it:[it],req:/requisito/.test(a.n)})});return G}
+function renderTry(){const G=cats(),ci=Math.min(+$('tCat').value||0,G.length-1),g=G[ci];
+ const li=Math.min(+$('tLvl').value||0,g.it.length-1),a=g.it[li].a,acc=ACC.filter(c=>a.a.includes(c));
+ const prevA=$('tAcc').value;$('tLvl').innerHTML=g.it.map((x,k)=>`<option value="${k}"${k===li?' selected':''}>${LN[x.l]}: ${esc(x.a.d)}</option>`).join('');
+ $('tAcc').innerHTML=acc.map(c=>`<option${ACD[c][0]===prevA?' selected':''}>${ACD[c][0]}</option>`).join('');const ac=acc[$('tAcc').selectedIndex<0?0:$('tAcc').selectedIndex]||acc[0];
+ const pt=a.w*S.peso[ac],h=pt*S.params.hpp;
+ $('tRes').innerHTML=`<div class="eq"><span>${a.w}</span><i>× ${S.peso[ac]} =</i><span class="ac">${pt} pontos</span></div><div class="eq"><i>${pt} × ${nf(S.params.hpp,1)} h =</i><span class="ac">${nf(h,1)} h</span></div><p>${g.req?'Um requisito do fluxo vale':`Um passo “${LN[g.it[li].l].toLowerCase()}” vale`} ${a.w}${g.req?' pontos':''}; ${ACD[ac][0].toLowerCase()} multiplica por ${S.peso[ac]}. Cada ponto equivale a ${nf(S.params.hpp,1)} h de desenvolvimento.</p>`}
+function renderRef(){renderFx();$('fxBox').hidden=!S.procs.some(p=>p.modo==='horas');const P=S.params,G=cats();
+ $('stp3').textContent=`Cada ponto vale ${nf(P.hpp,1)} h de desenvolvimento. Depois somamos ${nf(P.setup)} h de preparação do ambiente e as fases de testes, homologação e implantação.`;
+ if(!$('tCat').options.length||$('tCat').options.length!==G.length)$('tCat').innerHTML=G.map((g,k)=>`<option value="${k}">${esc(g.c)}</option>`).join('');renderTry();
+ $('accCards').innerHTML=ACC.map(a=>`<div class="sum"><h4>${ACD[a][0]}</h4><p>${ACD[a][1]}</p><div class="mx">${S.peso[a]}× <span>o tamanho do passo</span></div></div>`).join('');
+ $('refCats').innerHTML=G.map(g=>{const acc=ACC.filter(c=>g.it[0].a.a.includes(c));
+  return `<div class="cat"><h4>${esc(g.c)}${g.req?' <span class="mut" style="font-size:13px;font-weight:400">(requisito do fluxo)</span>':''}</h4><ul>${g.it.map(({a,l})=>`<li><b>${LN[l]}</b><span>${esc(a.d)}</span><em>${acc.map(c=>`${a.w*S.peso[c]} ${a.w*S.peso[c]===1?'ponto':'pontos'}${acc.length>1?' '+(c==='OCR / pixel'?'Citrix':c==='Desktop'?'programa':c==='Web'?'navegador':''):''}`).join(' · ')}</em></li>`).join('')}</ul></div>`}).join('');
+ const d=100,tot=d+P.setup+d*(P.testes+P.hom+P.deploy),mx=d;
+ $('phLead').textContent=`As horas dos pontos são só o desenvolvimento. Num fluxo com ${d} h de desenvolvimento, o total fica assim:`;
+ const row=(l,v,c,t)=>`<div><span>${l}</span><i class="${c}" style="width:${Math.max(v/mx*100,2)}%"></i><s>${nf(v)} h</s></div>${t?`<small>${t}</small>`:''}`;
+ $('phBars').innerHTML=row('Desenvolvimento',d,'d','Construir o robô: soma de todos os passos.')+row('Preparação do ambiente',P.setup,'','Arquitetura, acessos e estrutura do projeto.')+row(`Testes (${nf(P.testes*100)}%)`,d*P.testes,'','Rodar o robô com casos reais e corrigir.')+row(`Homologação (${nf(P.hom*100)}%)`,d*P.hom,'','A área valida o resultado.')+row(`Implantação (${nf(P.deploy*100)}%)`,d*P.deploy,'','Colocar em produção.')+`<div><span><b>Total</b></span><span></span><s><b>${nf(tot)} h</b></s></div>`+row(`Acompanhamento (${nf(P.oa*100)}%)`,d*P.oa,'o','Operação assistida nas primeiras semanas. Acontece em paralelo e fica fora do total.');
+ $('kvPeso').innerHTML=ACC.map((a,i)=>`<label for="pw${i}">${ACD[a][0]}</label><input id="pw${i}" data-pw="${a}" inputmode="decimal" value="${S.peso[a]}">`).join('');
+ $('kvPar').innerHTML=PAR.map(([k,l,f])=>`<label for="pp_${k}">${l}</label><input id="pp_${k}" data-pp="${k}" data-f="${f}" inputmode="decimal" value="${nf(S.params[k]*f,f===100?0:1).replace(/\./g,'')}">`).join('');
+ $('tLv').tBodies[0].innerHTML=S.acoes.map((a,i)=>`<tr><td>${esc(a.n)}</td><td class="n"><input data-aw="${i}" inputmode="decimal" value="${a.w}" aria-label="Peso de ${esc(a.n)}"></td></tr>`).join('')}
+['tCat','tLvl','tAcc'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='tCat')$('tLvl').value=0;renderTry()}));
+$('kvPeso').addEventListener('change',e=>{const v=num(e.target.value);if(v==null||!e.target.dataset.pw)return;snap();S.peso[e.target.dataset.pw]=v;commit()});
+$('kvPar').addEventListener('change',e=>{const v=num(e.target.value);if(v==null)return;snap();S.params[e.target.dataset.pp]=v/+e.target.dataset.f;commit()});
+$('tLv').addEventListener('change',e=>{const v=num(e.target.value);if(v==null||e.target.dataset.aw==null)return;snap();S.acoes[+e.target.dataset.aw].w=v;commit()});
+
+/* ---------- geral ---------- */
+const VIEWS=['processos','fluxo','grafico','referencia'];
+function view(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'processos';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ ({processos:renderProc,fluxo:renderFluxo,grafico:renderGraf,referencia:renderRef})[v]()}
+function renderAll(){renderTop();view()}
+addEventListener('hashchange',()=>{view();scrollTo(0,document.querySelector('nav').offsetTop)});
+
+$('bUndo').onclick=()=>{const h=hist.pop();if(h){S=JSON.parse(h);commit();say('Alteração desfeita.')}$('bUndo').disabled=!hist.length};
+$('bReset').onclick=()=>{const b=$('bReset');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar: descartar edições';setTimeout(()=>{b.textContent='Restaurar exemplo';delete b.dataset.ok},4000);return}
+ snap();S=clone(SEED);cur=0;b.textContent='Restaurar exemplo';delete b.dataset.ok;commit();say('Dados originais restaurados. Use Desfazer para voltar.')};
+function tsv(){const h=['ID','Processo','Sistemas que acessa','Total estimado (h)','Número de ações','Complexidade (pontos)','Complexidade/ação','Complexidade máxima','Criticidade','Modelo'];
+ return [h.join('\t'),...S.procs.map((p,i)=>{const c=calc(p);return[i+1,p.nome,p.sis,nf(c.tot,2),c.n,c.horas?'':c.t,c.horas?'':nf(c.pa,2),c.horas?'':c.max,p.crit,c.horas?'Horas · '+p.cx:'Pontos'].join('\t')})].join('\n')}
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tsv());say('Resumo copiado. Cole no Excel.')}catch(e){say('Não foi possível copiar aqui.')}};
+let DL=null;
+function blobDl(name,data,type){const b=data instanceof Blob?data:new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Arquivo baixado: '+name)}
+async function save(name,data,type){if(DL){try{await DL.save({filename:name,data});say('Arquivo pronto: '+name)}catch(e){if(e&&e.code==='declined')return;try{blobDl(name,data,type)}catch(_){say('Não foi possível salvar o arquivo.')}}return}
+ try{blobDl(name,data,type)}catch(e){say('Não foi possível baixar o arquivo aqui.')}}
+['pCli','pNome'].forEach(id=>$(id).addEventListener('change',e=>{snap();S.projeto[id==='pCli'?'cliente':'nome']=e.target.value.trim();persist();say('Projeto atualizado.')}));
+function hoje(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function fname(ext){const b=['Estimativa',S.projeto.cliente,S.projeto.nome,hoje()].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();return b+'.'+ext}
+$('bJson').onclick=async()=>{let h=0;S.procs.forEach(p=>h+=calc(p).tot);
+ const o={formato:'estimativas-rpa',versao:1,exportadoEm:new Date().toLocaleString('pt-BR'),projeto:clone(S.projeto),resumo:{processos:S.procs.length,horas:Math.round(h*10)/10},dados:S};
+ save(fname('json'),JSON.stringify(o,null,1),'application/json')};
+$('bImp').onclick=()=>{$('fImp').dataset.mode='rep';$('fImp').click()};
+$('bAdd').onclick=()=>{$('fImp').dataset.mode='add';$('fImp').click()};
+function readP(r){const o=r&&r.formato==='estimativas-rpa'?r.dados:r;if(!o||!Array.isArray(o.procs)||!o.acoes||!o.peso||!o.params)throw 0;if(r.projeto&&!o.projeto)o.projeto=r.projeto;return fix(o)}
+function mergeP(base,o,name,msgs){const hv=new Set(base.acoes.map(a=>a.n));o.acoes.forEach(a=>{if(!hv.has(a.n))base.acoes.push(clone(a))});
+ const W0=Object.fromEntries(base.acoes.map(a=>[a.n,a.w])),dif=JSON.stringify(base.peso)!==JSON.stringify(o.peso)||JSON.stringify(base.params)!==JSON.stringify(o.params)||o.acoes.some(a=>W0[a.n]!==a.w);
+ if(dif)msgs.push(name+' tinha pesos diferentes; valem os do projeto aberto');
+ const u=new Set(base.procs.map(p=>p.id));o.procs.forEach(p=>{const q=clone(p);if(u.has(q.id))q.id=newId();u.add(q.id);base.procs.push(q)})}
+$('fImp').onchange=async e=>{const fs=[...e.target.files],add=e.target.dataset.mode==='add';e.target.value='';if(!fs.length)return;const got=[];
+ for(const f of fs){try{got.push({n:f.name,o:readP(JSON.parse(await f.text()))})}catch(err){return say('Arquivo inválido: '+f.name+'. Use um JSON exportado por este site.')}}
+ snap();const base=add?clone(S):got.shift().o,msgs=[],n0=base.procs.length;got.forEach(g=>mergeP(base,g.o,g.n,msgs));
+ const seen={},dup=new Set();base.procs.forEach(p=>{const k=String(p.nome).trim().toLowerCase();if(seen[k])dup.add(p.nome);seen[k]=1});if(dup.size)msgs.push(dup.size+' processo(s) com o mesmo nome: '+[...dup].slice(0,3).join(', ')+(dup.size>3?'…':''));
+ base.procs.sort(ord);S=base;cur=0;commit();location.hash='processos';
+ say((add?`${S.procs.length-n0} processos adicionados`:fs.length>1?`${fs.length} projetos juntados`:`Projeto ${S.projeto.cliente||''} ${S.projeto.nome||''} importado`)+`: ${S.procs.length} processos.`+(msgs.length?' '+msgs.join('. ')+'.':''))};
+
+$('bNovo').onclick=()=>{const b=$('bNovo');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar: começar do zero';setTimeout(()=>{b.textContent='Novo projeto';delete b.dataset.ok},4000);return}
+ snap();S={...clone(SEED),ex:false,procs:[],projeto:{cliente:'',nome:''}};cur=0;b.textContent='Novo projeto';delete b.dataset.ok;commit();location.hash='processos';$('pCli').focus();say('Projeto em branco, com a mesma Referência. Use Desfazer para voltar. Exporte o atual antes, se ainda não exportou.')};
+function loadX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('bXlsx').onclick=async()=>{say('Montando a planilha…');try{await loadX()}catch(e){return say('Não foi possível carregar o gerador de Excel.')}
+ const X=XLSX,wb=X.utils.book_new(),r2=v=>Math.round(v*100)/100;
+ X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(tsv().split('\n').map(l=>l.split('\t').map(v=>v!==''&&!isNaN(v.replace(/\./g,'').replace(',','.'))&&/^[\d.,]+$/.test(v)?Number(v.replace(/\./g,'').replace(',','.')):v))),'Processos');
+ const sn=(p,i)=>(String(i+1)+' '+p.nome).replace(/[\\/?*[\]:]/g,'').slice(0,31);
+ S.procs.forEach((p,pi)=>{const c=calc(p),P=S.params;if(c.horas){const a=[[p.nome],['Sistemas',p.sis],['Complexidade',p.cx],[],['Atividade','Horas','Observação'],...p.ativ.map(x=>[x[0],num(x[1])||0,x[2]]),['Desenvolvimento',c.dev],[],['Fase fixa','Horas'],...FN.map((n,i)=>[n,c.f[i]]),[],['Total',c.tot]];
+  const ws=X.utils.aoa_to_sheet(a);ws['!cols']=[{wch:44},{wch:10},{wch:44}];X.utils.book_append_sheet(wb,ws,sn(p,pi));return}
+  const a=[[p.nome],['Sistemas',p.sis],[],['Resumo','Como é calculado','Horas','Dias úteis'],
+  ['Desenvolvimento',`${c.t} pontos x ${P.hpp} h por ponto`,r2(c.dev),r2(c.dev/P.hpd)],['Arquitetura e setup','Valor fixo',r2(c.setup),r2(c.setup/P.hpd)],
+  ['Testes',`${P.testes*100}% do desenvolvimento`,r2(c.tes),r2(c.tes/P.hpd)],['Homologação',`${P.hom*100}% do desenvolvimento`,r2(c.hom),r2(c.hom/P.hpd)],['Deploy',`${P.deploy*100}% do desenvolvimento`,r2(c.dep),r2(c.dep/P.hpd)],
+  ['Total estimado',`Cerca de ${Math.ceil(c.dias)} dias úteis de ${P.hpd} horas`,r2(c.tot),r2(c.dias)],['Operação assistida (fora do total)',`${P.oa*100}% do desenvolvimento`,r2(c.oa),r2(c.oa/P.hpd)],[],
+  ['Seq','Etapa','Ação no fluxo','Ação-padrão','Acesso','Pontos','Observação'],...p.acts.map((x,j)=>[j+1,x[0],x[1],x[2],x[3],c.ps[j]==null?'':c.ps[j]==='rev'?'Rever acesso':c.ps[j],x[4]])];
+  const ws=X.utils.aoa_to_sheet(a);ws['!cols']=[{wch:10},{wch:28},{wch:44},{wch:38},{wch:12},{wch:8},{wch:44}];X.utils.book_append_sheet(wb,ws,sn(p,pi))});
+ X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Ação-padrão','Como identificar','Peso do nível',...ACC],['Peso do acesso','','',...ACC.map(a=>S.peso[a])],...S.acoes.map(a=>[a.n,a.d,a.w,...ACC.map(c=>a.a.includes(c)?a.w*S.peso[c]:'–')]),[],...PAR.map(([k,l])=>[l,S.params[k]]),[],['Fase fixa (processos por horas)','Alto','Médio','Baixo'],...FN.map((n,i)=>[n,S.fases.Alto[i],S.fases['Médio'][i],S.fases.Baixo[i]])]),'Referência');
+ const buf=X.write(wb,{bookType:'xlsx',type:'array'});save(fname('xlsx'),new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))};
+
+function start(d){S=d&&d.S&&d.S.procs?fix(d.S):load();cur=d&&d.cur||0;renderAll()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,cur}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+}
+</script>
+</body>
+</html>
