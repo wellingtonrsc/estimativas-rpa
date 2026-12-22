@@ -442,21 +442,10 @@ $('fImp').onchange=async e=>{const fs=[...e.target.files],add=e.target.dataset.m
 
 $('bNovo').onclick=()=>{const b=$('bNovo');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar: começar do zero';setTimeout(()=>{b.textContent='Novo projeto';delete b.dataset.ok},4000);return}
  snap();S={...clone(SEED),ex:false,procs:[],projeto:{cliente:'',nome:''}};cur=0;b.textContent='Novo projeto';delete b.dataset.ok;commit();location.hash='processos';$('pCli').focus();say('Projeto em branco, com a mesma Referência. Use Desfazer para voltar. Exporte o atual antes, se ainda não exportou.')};
-function loadX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-$('bXlsx').onclick=async()=>{say('Montando a planilha…');try{await loadX()}catch(e){return say('Não foi possível carregar o gerador de Excel.')}
- const X=XLSX,wb=X.utils.book_new(),r2=v=>Math.round(v*100)/100;
- X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(tsv().split('\n').map(l=>l.split('\t').map(v=>v!==''&&!isNaN(v.replace(/\./g,'').replace(',','.'))&&/^[\d.,]+$/.test(v)?Number(v.replace(/\./g,'').replace(',','.')):v))),'Processos');
- const sn=(p,i)=>(String(i+1)+' '+p.nome).replace(/[\\/?*[\]:]/g,'').slice(0,31);
- S.procs.forEach((p,pi)=>{const c=calc(p),P=S.params;if(c.horas){const a=[[p.nome],['Sistemas',p.sis],['Complexidade',p.cx],[],['Atividade','Horas','Observação'],...p.ativ.map(x=>[x[0],num(x[1])||0,x[2]]),['Desenvolvimento',c.dev],[],['Fase fixa','Horas'],...FN.map((n,i)=>[n,c.f[i]]),[],['Total',c.tot]];
-  const ws=X.utils.aoa_to_sheet(a);ws['!cols']=[{wch:44},{wch:10},{wch:44}];X.utils.book_append_sheet(wb,ws,sn(p,pi));return}
-  const a=[[p.nome],['Sistemas',p.sis],[],['Resumo','Como é calculado','Horas','Dias úteis'],
-  ['Desenvolvimento',`${c.t} pontos x ${P.hpp} h por ponto`,r2(c.dev),r2(c.dev/P.hpd)],['Arquitetura e setup','Valor fixo',r2(c.setup),r2(c.setup/P.hpd)],
-  ['Testes',`${P.testes*100}% do desenvolvimento`,r2(c.tes),r2(c.tes/P.hpd)],['Homologação',`${P.hom*100}% do desenvolvimento`,r2(c.hom),r2(c.hom/P.hpd)],['Deploy',`${P.deploy*100}% do desenvolvimento`,r2(c.dep),r2(c.dep/P.hpd)],
-  ['Total estimado',`Cerca de ${Math.ceil(c.dias)} dias úteis de ${P.hpd} horas`,r2(c.tot),r2(c.dias)],['Operação assistida (fora do total)',`${P.oa*100}% do desenvolvimento`,r2(c.oa),r2(c.oa/P.hpd)],[],
-  ['Seq','Etapa','Ação no fluxo','Ação-padrão','Acesso','Pontos','Observação'],...p.acts.map((x,j)=>[j+1,x[0],x[1],x[2],x[3],c.ps[j]==null?'':c.ps[j]==='rev'?'Rever acesso':c.ps[j],x[4]])];
-  const ws=X.utils.aoa_to_sheet(a);ws['!cols']=[{wch:10},{wch:28},{wch:44},{wch:38},{wch:12},{wch:8},{wch:44}];X.utils.book_append_sheet(wb,ws,sn(p,pi))});
- X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Ação-padrão','Como identificar','Peso do nível',...ACC],['Peso do acesso','','',...ACC.map(a=>S.peso[a])],...S.acoes.map(a=>[a.n,a.d,a.w,...ACC.map(c=>a.a.includes(c)?a.w*S.peso[c]:'–')]),[],...PAR.map(([k,l])=>[l,S.params[k]]),[],['Fase fixa (processos por horas)','Alto','Médio','Baixo'],...FN.map((n,i)=>[n,S.fases.Alto[i],S.fases['Médio'][i],S.fases.Baixo[i]])]),'Referência');
- const buf=X.write(wb,{bookType:'xlsx',type:'array'});save(fname('xlsx'),new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))};
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+async function loadX(){if(!window.ExcelJS)await js('exceljs.min.js').catch(()=>js('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'));if(!window.gerarPlanilha)await js('planilha.js?v=2')}
+$('bXlsx').onclick=async()=>{if(!S.procs.length)return say('Adicione um processo antes de baixar o Excel.');say('Montando a planilha…');try{await loadX()}catch(e){return say('Não foi possível carregar o gerador de Excel.')}
+ try{const buf=await gerarPlanilha(ExcelJS,S,{data:new Date().toLocaleDateString('pt-BR')}).xlsx.writeBuffer();save(fname('xlsx'),new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){console.error(e);say('Não foi possível montar a planilha.')}};
 
 function start(d){S=d&&d.S&&d.S.procs?fix(d.S):load();cur=d&&d.cur||0;renderAll()}
 const hot=window.claude?.hot;

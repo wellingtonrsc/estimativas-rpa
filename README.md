@@ -41,7 +41,7 @@ Os pontos viram horas de desenvolvimento. Depois o site soma preparação, teste
 | **Exportar projeto** | Baixa o projeto inteiro em `.json`. É o seu backup. |
 | **Importar projeto** | Abre um ou mais arquivos `.json`. Com vários arquivos, junta todos num projeto só. |
 | **Juntar outro projeto** | Acrescenta os processos de outro `.json` ao projeto aberto. |
-| **Baixar Excel** | Gera uma planilha com o resumo de cada processo (sistemas, ações, pontos e horas) e a tabela de referência. |
+| **Baixar Excel** | Gera uma planilha formatada: um resumo com links, uma aba por processo e a tabela de referência. As fórmulas recalculam se você mudar pesos ou acessos. |
 | **Copiar resumo** | Copia a tabela de processos e horas, pronta para colar no Excel. |
 | **Novo projeto** | Começa um projeto em branco. |
 | **Restaurar exemplo** | Volta ao projeto de demonstração. |
@@ -65,4 +65,4 @@ O projeto fica só no navegador onde foi feito. Use **Importar projeto** com o `
 O site guarda um projeto por vez. Exporte o atual antes de importar ou criar outro.
 
 **O botão Baixar Excel não funciona.**
-O gerador de Excel é carregado da internet na hora do clique. Verifique a conexão e tente de novo.
+O gerador de Excel é carregado na hora do clique. Verifique a conexão e tente de novo.
